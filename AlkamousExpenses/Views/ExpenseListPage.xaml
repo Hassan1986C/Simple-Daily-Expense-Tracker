@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AlkamousExpenses.ViewModels"
+             xmlns:m="clr-namespace:AlkamousExpenses.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="AlkamousExpenses.Views.ExpenseListPage"
+             x:DataType="vm:ExpenseListViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="إضافة" Command="{Binding GoToAddExpenseCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto, *">
+        <!-- ملخص اليوم -->
+        <Frame Grid.Row="0" Margin="10" BackgroundColor="#E3F2FD" BorderColor="#2196F3" CornerRadius="8">
+            <Label HorizontalOptions="Center" 
+                   FontSize="Large" 
+                   FontAttributes="Bold"
+                   TextColor="#1565C0">
+                <Label.Text>
+                    <Binding Path="TotalToday" StringFormat="إجمالي اليوم: {0:N0} د.ع" />
+                </Label.Text>
+            </Label>
+        </Frame>
+
+        <RefreshView Grid.Row="1" Command="{Binding LoadExpensesCommand}" IsRefreshing="{Binding IsBusy}">
+            <CollectionView ItemsSource="{Binding Expenses}">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Spacing="10" VerticalOptions="Center" HorizontalOptions="Center">
+                        <Label Text="لا توجد مصاريف حالياً" FontSize="Medium" HorizontalOptions="Center" />
+                        <Button Text="أضف أول مصروف" Command="{Binding GoToAddExpenseCommand}" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="m:Expense">
+                        <SwipeView>
+                            <SwipeView.LeftItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="حذف"
+                                               BackgroundColor="Red"
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ExpenseListViewModel}}, Path=DeleteExpenseCommand}"
+                                               CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.LeftItems>
+
+                            <Frame Margin="10, 5" Padding="15" CornerRadius="10" HasShadow="True">
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ExpenseListViewModel}}, Path=GoToEditExpenseCommand}"
+                                                         CommandParameter="{Binding .}" />
+                                </Frame.GestureRecognizers>
+                                
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <VerticalStackLayout Grid.Column="0">
+                                        <Label Text="{Binding Category}" FontSize="Large" FontAttributes="Bold" />
+                                        <Label Text="{Binding Note}" FontSize="Small" Opacity="0.7" IsVisible="{Binding Note, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+                                        <Label Text="{Binding CreatedAt, StringFormat='{0:yyyy/MM/dd HH:mm}'}" FontSize="Micro" />
+                                    </VerticalStackLayout>
+                                    
+                                    <HorizontalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="15">
+                                        <Label VerticalOptions="Center" 
+                                               FontSize="Medium" 
+                                               FontAttributes="Bold"
+                                               TextColor="#D32F2F"
+                                               Text="{Binding Amount, StringFormat='{0:N0} د.ع'}" />
+                                               
+                                        <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                                             <Button Text="تعديل" 
+                                                     FontSize="Caption"
+                                                     Padding="10, 0"
+                                                     HeightRequest="35"
+                                                     BackgroundColor="#2196F3"
+                                                     TextColor="White"
+                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ExpenseListViewModel}}, Path=GoToEditExpenseCommand}"
+                                                     CommandParameter="{Binding .}" />
+                                             <Button Text="حذف" 
+                                                     FontSize="Caption"
+                                                     Padding="10, 0"
+                                                     HeightRequest="35"
+                                                     BackgroundColor="#F44336"
+                                                     TextColor="White"
+                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ExpenseListViewModel}}, Path=DeleteExpenseCommand}"
+                                                     CommandParameter="{Binding .}" />
+                                        </HorizontalStackLayout>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Frame>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <ActivityIndicator Grid.Row="1" IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" VerticalOptions="Center" HorizontalOptions="Center" Color="#2196F3" />
+    </Grid>
+</ContentPage>

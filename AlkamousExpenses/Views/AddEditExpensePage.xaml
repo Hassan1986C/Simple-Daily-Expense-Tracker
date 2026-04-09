@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AlkamousExpenses.ViewModels"
+             x:Class="AlkamousExpenses.Views.AddEditExpensePage"
+             x:DataType="vm:AddEditExpenseViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20">
+            <!-- المبلغ -->
+            <VerticalStackLayout Spacing="5">
+                <Label Text="المبلغ" FontSize="Medium" FontAttributes="Bold" />
+                <Entry Text="{Binding Amount}" 
+                       Keyboard="Numeric" 
+                       Placeholder="أدخل المبلغ هنا..." 
+                       HorizontalTextAlignment="Start" />
+            </VerticalStackLayout>
+
+            <!-- الفئة -->
+            <VerticalStackLayout Spacing="5">
+                <Label Text="الفئة" FontSize="Medium" FontAttributes="Bold" />
+                <Grid RowDefinitions="Auto, Auto">
+                    <Entry Grid.Row="0"
+                           Text="{Binding Category}" 
+                           Placeholder="ابحث أو اكتب الفئة هنا..." 
+                           HorizontalTextAlignment="Start" />
+                    
+                    <Frame Grid.Row="1"
+                           Padding="0"
+                           Margin="0, 5"
+                           CornerRadius="10"
+                           BorderColor="#2196F3"
+                           IsVisible="{Binding IsSuggestionsVisible}"
+                           HasShadow="True"
+                           HeightRequest="200"
+                           ZIndex="10">
+                        <CollectionView ItemsSource="{Binding FilteredCategories}">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Grid ColumnDefinitions="*" Padding="15">
+                                        <Label Text="{Binding .}" FontSize="Small" TextColor="#333" />
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer 
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AddEditExpenseViewModel}}, Path=SelectCategoryCommand}" 
+                                                CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                        <VisualStateManager.VisualStateGroups>
+                                            <VisualStateGroup x:Name="CommonStates">
+                                                <VisualState x:Name="Normal" />
+                                                <VisualState x:Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="#E3F2FD" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateManager.VisualStateGroups>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Frame>
+                </Grid>
+            </VerticalStackLayout>
+
+            <!-- الملاحظات -->
+            <VerticalStackLayout Spacing="5">
+                <Label Text="ملاحظات (اختياري)" FontSize="Medium" FontAttributes="Bold" />
+                <Editor Text="{Binding Note}" 
+                        Placeholder="أدخل أي ملاحظات إضافية..." 
+                        AutoSize="TextChanges" />
+            </VerticalStackLayout>
+
+            <!-- التاريخ -->
+            <VerticalStackLayout Spacing="5">
+                <Label Text="التاريخ" FontSize="Medium" FontAttributes="Bold" />
+                <DatePicker Date="{Binding CreatedAt}" Format="yyyy/MM/dd" />
+                <TimePicker Time="{Binding CreatedAt.TimeOfDay}" />
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="10" Margin="0, 20">
+                <Button Grid.Column="0" 
+                        Text="حفظ" 
+                        Command="{Binding SaveCommand}" 
+                        BackgroundColor="#4CAF50" 
+                        TextColor="White" />
+                <Button Grid.Column="1" 
+                        Text="إلغاء" 
+                        Command="{Binding CancelCommand}" 
+                        BackgroundColor="#9E9E9E" 
+                        TextColor="White" />
+            </Grid>
+
+            <Button Text="حذف المصروف نهائياً" 
+                    Command="{Binding DeleteCommand}" 
+                    BackgroundColor="#F44336" 
+                    TextColor="White" 
+                    IsVisible="{Binding IsEditMode}" 
+                    Margin="0, 10, 0, 0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

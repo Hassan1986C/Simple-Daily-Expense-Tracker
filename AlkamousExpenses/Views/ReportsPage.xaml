@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AlkamousExpenses.ViewModels"
+             xmlns:m="clr-namespace:AlkamousExpenses.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="AlkamousExpenses.Views.ReportsPage"
+             x:DataType="vm:ReportsViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
+        <!-- اختيار الشهر -->
+        <Frame Grid.Row="0" Margin="10, 5" Padding="5" BackgroundColor="#F5F5F5" BorderColor="#E0E0E0" CornerRadius="5">
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Label Text="عرض تقرير شهر:" 
+                       TextColor="#333333"
+                       VerticalOptions="Center" 
+                       FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding MonthNames}" 
+                        SelectedIndex="{Binding SelectedMonthIndex}" 
+                        TextColor="Black"
+                        TitleColor="Gray"
+                        WidthRequest="220" 
+                        VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Frame>
+
+        <!-- ملخص الشهر المختار -->
+        <Frame Grid.Row="1" Margin="10, 5" BackgroundColor="#E1F5FE" BorderColor="#03A9F4" CornerRadius="8">
+            <VerticalStackLayout Spacing="5">
+                <Label Text="{Binding SelectedMonthYearLabel}" HorizontalOptions="Center" FontSize="Small" TextColor="#0D47A1" FontAttributes="Bold" />
+                <Label HorizontalOptions="Center" 
+                       FontSize="Large" 
+                       FontAttributes="Bold"
+                       TextColor="#01579B"
+                       IsVisible="{Binding IsMonthlyDataVisible}"
+                       Text="{Binding MonthlyTotal, StringFormat='{0:N0} د.ع'}" />
+                <Label Text="{Binding MonthStatusMessage}" 
+                       HorizontalOptions="Center" 
+                       FontSize="Small" 
+                       TextColor="#D32F2F" 
+                       FontAttributes="Italic"
+                       IsVisible="{Binding MonthStatusMessage, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+            </VerticalStackLayout>
+        </Frame>
+
+        <!-- ملخص الفترة (آخر 10 أيام) -->
+        <Frame Grid.Row="2" Margin="10, 5" BackgroundColor="#E8F5E9" BorderColor="#4CAF50" CornerRadius="8">
+            <VerticalStackLayout>
+                <Label Text="{Binding RecentPeriodDates}" HorizontalOptions="Center" FontSize="Small" TextColor="#1B5E20" FontAttributes="Bold" />
+                <Label HorizontalOptions="Center" 
+                       FontSize="Large" 
+                       FontAttributes="Bold"
+                       TextColor="#1B5E20"
+                       Text="{Binding TotalRecent, StringFormat='{0:N0} د.ع'}" />
+            </VerticalStackLayout>
+        </Frame>
+
+        <RefreshView Grid.Row="3" Command="{Binding LoadRecentExpensesCommand}" IsRefreshing="{Binding IsBusy}">
+            <CollectionView ItemsSource="{Binding RecentExpenses}">
+                <CollectionView.EmptyView>
+                    <Label Text="لا توجد بيانات لهذه الفترة" FontSize="Medium" VerticalOptions="Center" HorizontalOptions="Center" />
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="m:Expense">
+                        <Frame Margin="10, 5" Padding="15" CornerRadius="10" HasShadow="True">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <VerticalStackLayout Grid.Column="0">
+                                    <Label Text="{Binding Category}" FontSize="Large" FontAttributes="Bold" />
+                                    <Label Text="{Binding CreatedAt, StringFormat='{0:yyyy/MM/dd}'}" FontSize="Micro" />
+                                </VerticalStackLayout>
+                                
+                                <Label Grid.Column="1" 
+                                       VerticalOptions="Center" 
+                                       FontSize="Medium" 
+                                       FontAttributes="Bold"
+                                       TextColor="#D32F2F"
+                                       Text="{Binding Amount, StringFormat='{0:N0} د.ع'}" />
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <ActivityIndicator Grid.Row="1" IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" VerticalOptions="Center" HorizontalOptions="Center" Color="#4CAF50" />
+    </Grid>
+</ContentPage>
